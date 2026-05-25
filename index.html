@@ -1,976 +1,1004 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Sparkles, 
-  Play, 
-  Camera, 
-  Palette, 
-  Volume2, 
-  Send, 
-  ArrowRight, 
-  Menu, 
-  X, 
-  Check, 
-  Layers, 
-  Info,
-  Maximize2,
-  RefreshCw,
-  Sliders,
-  ChevronRight,
-  Tv,
-  Users
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agência Experimental de Produção Multimídia</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 15s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
 
-// SVG da Estrela Orgânica do Manual de Identidade Visual
-const OrganicStar = ({ className = "w-6 h-6", fill = "currentColor", stroke = "none" }) => (
-  <svg 
-    viewBox="0 0 100 100" 
-    className={className}
-    fill={fill}
-    stroke={stroke}
-    strokeWidth="2"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
-  </svg>
-);
+    <!-- Alpine.js CDN para Reatividade Instantânea -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-export default function App() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('all');
-  
-  // States para o Playground de Marca
-  const [starSize, setStarSize] = useState(40);
-  const [showSafeZone, setShowSafeZone] = useState(true);
-  const [brandBg, setBrandBg] = useState('#1E1E1E');
-  const [brandLogoStyle, setBrandLogoStyle] = useState('colored');
-
-  // States para o Simulador de Briefing
-  const [briefingForm, setBriefingForm] = useState({
-    nome: '',
-    email: '',
-    tipo: 'audiovisual',
-    vibe: 'experimental',
-    descricao: ''
-  });
-  const [briefingResult, setBriefingResult] = useState(null);
-  const [toastMessage, setToastMessage] = useState(null);
-
-  // Paleta de cores oficial do manual
-  const colors = {
-    verde: '#369936',
-    vermelho: '#C81517',
-    amarelo: '#EFAC1F',
-    laranja: '#E85900',
-    azul: '#44ACCB',
-    preto: '#1E1E1E',
-    branco: '#FFFFFF'
-  };
-
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
-  };
-
-  // Projetos baseados no manual e possíveis desdobramentos (como o Ciclo de Debates)
-  const portfolioItems = [
-    {
-      id: 1,
-      title: 'Ciclo de Debates',
-      category: 'design',
-      description: 'Desdobramento do sistema visual para evento acadêmico integrado de debate e cultura.',
-      imageBg: 'from-red-600 to-orange-500',
-      badge: 'Identidade de Evento',
-      year: '2026'
-    },
-    {
-      id: 2,
-      title: 'Curta-Metragem "Linguagens"',
-      category: 'audiovisual',
-      description: 'Exploração experimental das diversas texturas visuais e coexistência de mídias na Bahia.',
-      imageBg: 'from-emerald-600 to-teal-500',
-      badge: 'Produção de Vídeo',
-      year: '2025'
-    },
-    {
-      id: 3,
-      title: 'Identidade Sonora Agência',
-      category: 'som',
-      description: 'Projeto de áudio imersivo, misturando sintetizadores eletrônicos e batidas de percussão tradicionais.',
-      imageBg: 'from-blue-600 to-indigo-600',
-      badge: 'Sound Design',
-      year: '2026'
-    },
-    {
-      id: 4,
-      title: 'Ensaios "Olhares Cotidianos"',
-      category: 'foto',
-      description: 'Documentação fotográfica urbana de Salvador com interferências de arte digital e lambe-lambe.',
-      imageBg: 'from-yellow-500 to-red-500',
-      badge: 'Fotografia & Colagem',
-      year: '2025'
-    },
-    {
-      id: 5,
-      title: 'Interface Imersiva IFBA',
-      category: 'web',
-      description: 'Protótipo web de portfólio interativo focado em acessibilidade e estética jovem moderna.',
-      imageBg: 'from-purple-600 to-pink-500',
-      badge: 'Web Design',
-      year: '2026'
-    }
-  ];
-
-  // Filtro de Projetos
-  const filteredPortfolio = activeCategory === 'all' 
-    ? portfolioItems 
-    : portfolioItems.filter(item => item.category === activeCategory);
-
-  // Submissão do Simulador de Briefing
-  const handleBriefingSubmit = (e) => {
-    e.preventDefault();
-    if (!briefingForm.nome || !briefingForm.email) {
-      showToast('Por favor, preencha seu nome e e-mail!');
-      return;
-    }
-
-    // Geração de conceito dinâmica com base nas escolhas
-    const conceitos = {
-      experimental: 'Abordagem disruptiva e pós-moderna, utilizando sobreposições de vídeo analógico, paletas saturadas do IFBA e texturas sonoras de vanguarda.',
-      moderno: 'Estética limpa com tipografia Random Grotesque marcante, alto contraste cromático, transições suaves e foco em narrativa multiplataforma.',
-      institucional: 'Conexão refinada com a história do IFBA, paletas integradas com verde e vermelho imponentes, clareza informativa de alta credibilidade estética.'
-    };
-
-    const ideiasMídia = {
-      audiovisual: 'Vídeo-manifesto de 60 segundos com edição acelerada, cortes rítmicos marcados pelo som e letterings manuais vibrantes.',
-      design: 'Kit de identidade expansiva com lambe-lambes digitais, cartazes tipográficos modulares e stickers com a estrela orgânica.',
-      som: 'Podcast temático imersivo com paisagens sonoras gravadas em campo combinadas com trilha sonora minimalista.',
-      foto: 'Ensaio em retrato conceitual utilizando gelatina colorida com as cores secundárias do manual (Azul e Laranja).'
-    };
-
-    setBriefingResult({
-      conceito: conceitos[briefingForm.vibe],
-      ideia: ideiasMídia[briefingForm.tipo],
-      sugestaoCores: briefingForm.vibe === 'experimental' ? ['#C81517', '#E85900', '#1E1E1E'] : ['#369936', '#44ACCB', '#FFFFFF']
-    });
-
-    showToast('✨ Briefing Criativo gerado com sucesso pelo Laboratório!');
-  };
-
-  return (
-    <div className="min-h-screen bg-[#1E1E1E] text-white font-sans selection:bg-[#C81517] selection:text-white overflow-x-hidden">
-      
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#C81517] border border-red-500 text-white px-5 py-3 rounded-lg shadow-2xl flex items-center gap-3 animate-bounce">
-          <Sparkles className="text-yellow-400 w-5 h-5" />
-          <span className="font-medium text-sm">{toastMessage}</span>
-        </div>
-      )}
-
-      {/* Header / Nav */}
-      <header className="sticky top-0 z-40 bg-[#1E1E1E]/95 backdrop-blur border-b border-white/10 transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          
-          {/* Logo da Agência baseada na pág 4 & 6 do manual */}
-          <a href="#inicio" className="flex items-center gap-2 group">
-            <div className="relative">
-              <span className="font-extrabold text-xl tracking-tight uppercase leading-none block">
-                agência<br/>
-                <span className="text-[#369936]">experimental</span>
-              </span>
-              <div className="absolute -top-1 -right-3">
-                <OrganicStar className="w-5 h-5 text-[#C81517] animate-spin-slow" />
-              </div>
-            </div>
-            <div className="h-8 w-[1px] bg-white/20 mx-2 hidden sm:block"></div>
-            <span className="text-xs uppercase tracking-[0.2em] text-gray-400 hidden sm:block">
-              produção<br/>multimídia
-            </span>
-          </a>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <a href="#conceito" className="text-sm font-medium hover:text-[#369936] transition-colors">Conceito</a>
-            <a href="#laboratorio" className="text-sm font-medium hover:text-[#EFAC1F] transition-colors">Laboratório de Marca</a>
-            <a href="#portfolio" className="text-sm font-medium hover:text-[#44ACCB] transition-colors">Projetos</a>
-            <a href="#briefing" className="text-sm font-medium hover:text-[#E85900] transition-colors">Simulador de Briefing</a>
-            <a href="#briefing" className="bg-[#C81517] hover:bg-red-700 text-white text-xs uppercase font-bold tracking-widest px-5 py-2.5 rounded-full transition-all duration-300 hover:scale-105">
-              Criar Projeto
-            </a>
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <button 
-            className="md:hidden text-white hover:text-[#369936] transition-colors"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-
-        {/* Mobile Dropdown Nav */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-[#1E1E1E] border-t border-white/10 px-6 py-6 space-y-4 absolute top-20 left-0 w-full shadow-2xl animate-fade-in-down">
-            <a 
-              href="#conceito" 
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-lg font-medium hover:text-[#369936]"
-            >
-              Conceito
-            </a>
-            <a 
-              href="#laboratorio" 
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-lg font-medium hover:text-[#EFAC1F]"
-            >
-              Laboratório de Marca
-            </a>
-            <a 
-              href="#portfolio" 
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-lg font-medium hover:text-[#44ACCB]"
-            >
-              Projetos
-            </a>
-            <a 
-              href="#briefing" 
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-lg font-medium hover:text-[#E85900]"
-            >
-              Simulador de Briefing
-            </a>
-            <div className="pt-4 border-t border-white/10">
-              <a 
-                href="#briefing" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center block bg-[#C81517] hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-all"
-              >
-                Novo Briefing
-              </a>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Hero Section */}
-      <section id="inicio" className="relative min-h-[calc(100vh-80px)] flex items-center py-20 overflow-hidden">
-        {/* Background Decorative Blobs & Stars */}
-        <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-[#369936]/10 rounded-full blur-[120px] pointer-events-none"></div>
-        <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-[#C81517]/10 rounded-full blur-[120px] pointer-events-none"></div>
-        
-        {/* Decorative Stars Float */}
-        <div className="absolute top-24 right-[15%] text-[#EFAC1F]/20 animate-pulse pointer-events-none hidden lg:block">
-          <OrganicStar className="w-24 h-24" />
-        </div>
-        <div className="absolute bottom-12 left-[12%] text-[#44ACCB]/30 animate-bounce pointer-events-none hidden lg:block">
-          <OrganicStar className="w-16 h-16" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <!-- Estilos Adicionais Base para Layout Fino -->
+    <style>
+        [x-cloak] { display: none !important; }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1E1E1E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C81517;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a01012;
+        }
+    </style>
+</head>
+<body 
+    x-data="{ 
+        mobileMenuOpen: false,
+        activeCategory: 'all',
+        starSize: 40,
+        showSafeZone: true,
+        brandBg: '#1E1E1E',
+        brandLogoStyle: 'colored',
+        toastMessage: null,
+        showToast(msg) {
+            this.toastMessage = msg;
+            setTimeout(() => { this.toastMessage = null; }, 4000);
+        },
+        briefingForm: {
+            nome: '',
+            email: '',
+            tipo: 'audiovisual',
+            vibe: 'experimental',
+            descricao: ''
+        },
+        briefingResult: null,
+        generateBriefing() {
+            if (!this.briefingForm.nome || !this.briefingForm.email) {
+                this.showToast('⚠️ Por favor, preencha seu nome e e-mail!');
+                return;
+            }
             
-            {/* Left Content */}
-            <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs uppercase tracking-widest text-gray-300">
-                <span className="w-2 h-2 rounded-full bg-[#369936] animate-ping"></span>
-                Agência Experimental de Produção Multimídia
-              </div>
+            const conceitos = {
+                experimental: 'Abordagem disruptiva e pós-moderna, utilizando sobreposições de vídeo analógico, paletas saturadas do IFBA e texturas sonoras de vanguarda.',
+                moderno: 'Estética limpa com tipografia marcante, alto contraste cromático, transições suaves e foco em narrativa multiplataforma.',
+                institucional: 'Conexão refinada com a história do IFBA, paletas integradas com verde e vermelho imponentes, clareza informativa de alta credibilidade estética.'
+            };
 
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-none text-white">
-                Criar,<br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#369936] via-[#EFAC1F] to-[#C81517]">
-                  experimentar
-                </span><br />
-                e comunicar.
-              </h1>
+            const ideiasMidia = {
+                audiovisual: 'Vídeo-manifesto de 60 segundos com edição acelerada, cortes rítmicos marcados pelo som e letterings manuais vibrantes.',
+                design: 'Kit de identidade expansiva com lambe-lambes digitais, cartazes tipográficos modulares e stickers com a estrela orgânica.',
+                som: 'Podcast temático imersivo com paisagens sonoras gravadas em campo combinadas com trilha sonora minimalista.',
+                foto: 'Ensaio em retrato conceitual utilizando gelatina colorida com as cores secundárias do manual (Azul e Laranja).'
+            };
 
-              <p className="text-lg sm:text-xl text-gray-300 font-light max-w-2xl mx-auto lg:mx-0">
-                Onde diferentes linguagens coexistem e se transformam constantemente. Um ecossistema criativo jovem, imersivo e inovador moldado no coração do IFBA.
-              </p>
+            const cores = this.briefingForm.vibe === 'experimental' 
+                ? ['#C81517', '#E85900', '#1E1E1E'] 
+                : ['#369936', '#44ACCB', '#FFFFFF'];
 
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                <a 
-                  href="#briefing" 
-                  className="w-full sm:w-auto px-8 py-4 bg-[#C81517] hover:bg-red-700 text-white rounded-xl font-bold tracking-wide flex items-center justify-center gap-3 transition-all duration-300 hover:translate-x-1"
-                >
-                  Iniciar um Briefing
-                  <ArrowRight className="w-5 h-5" />
-                </a>
-                <a 
-                  href="#laboratorio" 
-                  className="w-full sm:w-auto px-8 py-4 bg-white/5 hover:bg-white/10 text-white border border-white/15 rounded-xl font-bold tracking-wide flex items-center justify-center gap-2 transition-all"
-                >
-                  <Sliders className="w-5 h-5 text-[#EFAC1F]" />
-                  Brincar com a Marca
-                </a>
-              </div>
+            this.briefingResult = {
+                id: Math.floor(1000 + Math.random() * 9000),
+                conceito: conceitos[this.briefingForm.vibe],
+                ideia: ideiasMidia[this.briefingForm.tipo],
+                sugestaoCores: cores
+            };
 
-              {/* Atributos da Marca (Pág 2 do Manual) */}
-              <div className="pt-8 border-t border-white/10">
-                <p className="text-xs uppercase tracking-widest text-gray-400 mb-4">Nossos Cinco Pilares Conceituais:</p>
-                <div className="flex flex-wrap justify-center lg:justify-start gap-3 text-xs">
-                  <span className="px-3 py-1.5 rounded-md bg-[#369936]/15 border border-[#369936]/30 text-[#369936] font-semibold">Juventude</span>
-                  <span className="px-3 py-1.5 rounded-md bg-[#C81517]/15 border border-[#C81517]/30 text-[#C81517] font-semibold">Criatividade</span>
-                  <span className="px-3 py-1.5 rounded-md bg-[#EFAC1F]/15 border border-[#EFAC1F]/30 text-[#EFAC1F] font-semibold">Imersão</span>
-                  <span className="px-3 py-1.5 rounded-md bg-[#44ACCB]/15 border border-[#44ACCB]/30 text-[#44ACCB] font-semibold">Experimentação</span>
-                  <span className="px-3 py-1.5 rounded-md bg-[#E85900]/15 border border-[#E85900]/30 text-[#E85900] font-semibold">Inovação</span>
-                </div>
-              </div>
-            </div>
+            this.showToast('✨ Conceito Criativo gerado com sucesso pelo Laboratório!');
+        },
+        resetBrandPlayground() {
+            this.brandBg = '#1E1E1E';
+            this.brandLogoStyle = 'colored';
+            this.starSize = 40;
+            this.showSafeZone = true;
+            this.showToast('🔄 Playground redefinido para o padrão do manual!');
+        }
+    }" 
+    class="bg-[#1E1E1E] text-white font-sans selection:bg-[#C81517] selection:text-white overflow-x-hidden"
+>
 
-            {/* Right Interactive Visual */}
-            <div className="lg:col-span-5 flex justify-center relative">
-              <div className="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
-                
-                {/* Rotating External Ring with official colors */}
-                <div className="absolute inset-0 border-2 border-dashed border-white/20 rounded-full animate-spin-slow"></div>
-                
-                {/* Floating Orbiting Spheres/Stars representing Multimedia Elements */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
-                  <div className="w-8 h-8 rounded-full bg-[#369936] flex items-center justify-center shadow-lg shadow-[#369936]/50">
-                    <Camera className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="text-[10px] uppercase font-bold tracking-widest bg-[#1E1E1E] px-2 py-0.5 rounded border border-white/10">Vídeo</span>
-                </div>
-
-                <div className="absolute bottom-4 right-4 flex flex-col items-center gap-1">
-                  <div className="w-8 h-8 rounded-full bg-[#44ACCB] flex items-center justify-center shadow-lg shadow-[#44ACCB]/50">
-                    <Volume2 className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="text-[10px] uppercase font-bold tracking-widest bg-[#1E1E1E] px-2 py-0.5 rounded border border-white/10">Áudio</span>
-                </div>
-
-                <div className="absolute bottom-4 left-4 flex flex-col items-center gap-1">
-                  <div className="w-8 h-8 rounded-full bg-[#EFAC1F] flex items-center justify-center shadow-lg shadow-[#EFAC1F]/50">
-                    <Palette className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="text-[10px] uppercase font-bold tracking-widest bg-[#1E1E1E] px-2 py-0.5 rounded border border-white/10">Design</span>
-                </div>
-
-                {/* Central Interactive Star & Circle Core */}
-                <div className="w-56 h-56 rounded-full bg-gradient-to-tr from-white/5 to-white/10 border border-white/10 p-8 flex items-center justify-center relative shadow-inner group hover:scale-105 transition-transform duration-500">
-                  <div className="absolute inset-4 rounded-full border border-[#C81517]/20 group-hover:border-[#C81517]/40 transition-colors"></div>
-                  <OrganicStar className="w-32 h-32 text-[#C81517] drop-shadow-[0_0_25px_rgba(200,21,23,0.4)] animate-pulse transition-transform group-hover:rotate-12 duration-500" />
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Conceito & Sobre Section (Baseado nas págs 2 e 3 do manual) */}
-      <section id="conceito" className="py-24 bg-black/30 border-t border-b border-white/5 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            
-            {/* Visual Brand Metaphor */}
-            <div className="space-y-6">
-              <div className="aspect-square bg-gradient-to-br from-[#1E1E1E] to-[#2a2a2a] rounded-3xl p-8 border border-white/15 relative overflow-hidden flex flex-col justify-between shadow-2xl">
-                {/* Decorative Grid */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
-                
-                <div className="flex justify-between items-start relative z-10">
-                  <div>
-                    <span className="text-xs uppercase tracking-widest text-[#EFAC1F] font-bold">Estética & Conceito</span>
-                    <h4 className="text-2xl font-bold mt-1">A Estrela Orgânica</h4>
-                  </div>
-                  <OrganicStar className="w-12 h-12 text-[#C81517] animate-pulse" />
-                </div>
-
-                <div className="space-y-4 relative z-10">
-                  <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                    <p className="text-sm text-gray-300 italic">
-                      "A estrela faz referência tanto à valorização das produções multimidiáticas quanto ao imaginário coletivo das estrelas do cinema, da música e das artes visuais, aproximando a marca do universo criativo que ela representa."
-                    </p>
-                  </div>
-                  <div className="flex gap-4 text-xs text-gray-400">
-                    <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-[#369936]" /> Rigidez Técnica</span>
-                    <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-[#C81517]" /> Expressão Autoral</span>
-                  </div>
-                </div>
-
-                {/* Color accents blocks */}
-                <div className="flex gap-2 relative z-10">
-                  <div className="h-4 w-full rounded bg-[#369936]"></div>
-                  <div className="h-4 w-full rounded bg-[#C81517]"></div>
-                  <div className="h-4 w-full rounded bg-[#EFAC1F]"></div>
-                  <div className="h-4 w-full rounded bg-[#E85900]"></div>
-                  <div className="h-4 w-full rounded bg-[#44ACCB]"></div>
-                </div>
-              </div>
-            </div>
-
-            {/* Narrative Content */}
-            <div className="space-y-8">
-              <div>
-                <span className="text-xs uppercase tracking-widest text-[#369936] font-bold">Origem & Identidade</span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold mt-2 leading-tight">
-                  A fusão entre o técnico e o experimental.
-                </h2>
-              </div>
-
-              <div className="space-y-6 text-gray-300 font-light leading-relaxed">
-                <p>
-                  A identidade visual da <strong className="text-white font-semibold">Agência Experimental de Produção Multimídia</strong> nasce da união estética com a instituição do <strong className="text-white font-semibold">IFBA</strong>, gerando pertencimento e contemporaneidade imediatos.
-                </p>
-                <p>
-                  A composição mistura uma tipografia de estrutura mais rígida e moderna com interferências orgânicas, traços manuais e elementos fluidos, criando um contraste marcante de forte personalidade visual.
-                </p>
-                <p>
-                  Esta relação contínua reforça o nosso propósito diário: unir inteligência estratégica, inovação tecnológica e expressão artística autoral em uma identidade única e memorável.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-6 pt-6 border-t border-white/10">
-                <div>
-                  <h5 className="text-3xl font-extrabold text-[#EFAC1F]">100%</h5>
-                  <p className="text-xs uppercase tracking-widest text-gray-400 mt-1">Estudantil e Autoral</p>
-                </div>
-                <div>
-                  <h5 className="text-3xl font-extrabold text-[#44ACCB]">IFBA</h5>
-                  <p className="text-xs uppercase tracking-widest text-gray-400 mt-1">Conexão Institucional</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Laboratório de Marca / Playground (Pág 5, 6 e 7 do manual) */}
-      <section id="laboratorio" className="py-24 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center space-y-4 max-w-3xl mx-auto mb-16">
-            <span className="text-xs uppercase tracking-widest text-[#C81517] font-bold">Laboratório de Teste</span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold">Playground da Identidade</h2>
-            <p className="text-gray-300 font-light">
-              Experimente as diretrizes e regras visuais do manual. Altere as cores de fundo, ajuste a escala da margem de segurança e explore a flexibilidade cromática da agência.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            
-            {/* Control Panel (4 Cols) */}
-            <div className="lg:col-span-4 bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-8">
-              
-              <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                  <Sliders className="w-5 h-5 text-[#EFAC1F]" />
-                  <h3 className="font-bold text-lg">Ajustes Dinâmicos</h3>
-                </div>
-
-                {/* 1. Background Color Selection */}
-                <div className="space-y-3">
-                  <label className="text-xs uppercase tracking-widest text-gray-400 block font-semibold">Cor de Fundo (Fundo da Agência)</label>
-                  <div className="flex flex-wrap gap-2">
-                    {Object.entries(colors).map(([name, hex]) => (
-                      <button
-                        key={name}
-                        onClick={() => setBrandBg(hex)}
-                        className={`w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 relative ${brandBg === hex ? 'border-white scale-105' : 'border-transparent'}`}
-                        style={{ backgroundColor: hex }}
-                        title={name}
-                      >
-                        {brandBg === hex && <span className="absolute inset-0 m-auto w-1.5 h-1.5 bg-white rounded-full"></span>}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 2. Logo Contrast Style */}
-                <div className="space-y-3">
-                  <label className="text-xs uppercase tracking-widest text-gray-400 block font-semibold">Estilo de Cores do Logo</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => setBrandLogoStyle('colored')}
-                      className={`px-3 py-2 text-xs rounded-lg font-bold border transition-all ${brandLogoStyle === 'colored' ? 'bg-white text-black border-white' : 'bg-transparent text-white border-white/20 hover:bg-white/5'}`}
-                    >
-                      Colorido Oficial
-                    </button>
-                    <button
-                      onClick={() => setBrandLogoStyle('monochrome')}
-                      className={`px-3 py-2 text-xs rounded-lg font-bold border transition-all ${brandLogoStyle === 'monochrome' ? 'bg-white text-black border-white' : 'bg-transparent text-white border-white/20 hover:bg-white/5'}`}
-                    >
-                      Branco / Escuro
-                    </button>
-                  </div>
-                </div>
-
-                {/* 3. Safe Zone Slider (Pág 7 do manual: "Margem de aplicação definida a partir da estrela") */}
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <label className="text-xs uppercase tracking-widest text-gray-400 font-semibold flex items-center gap-1">
-                      Margem de Proteção (Respiro)
-                    </label>
-                    <span className="text-xs font-mono text-gray-300">{starSize}px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="20"
-                    max="100"
-                    value={starSize}
-                    onChange={(e) => setStarSize(Number(e.target.value))}
-                    className="w-full accent-[#C81517] bg-white/10 rounded-lg appearance-none h-2 cursor-pointer"
-                  />
-                  <div className="flex items-center justify-between text-[10px] text-gray-400">
-                    <span>Mínimo</span>
-                    <button 
-                      onClick={() => setShowSafeZone(!showSafeZone)} 
-                      className={`underline hover:text-white ${showSafeZone ? 'text-[#369936]' : ''}`}
-                    >
-                      {showSafeZone ? 'Ocultar Guia Visual' : 'Mostrar Guia Visual'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Note derived from Manual Page 7 */}
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2">
-                <div className="flex items-center gap-2 text-xs text-[#EFAC1F] font-bold">
-                  <Info className="w-4 h-4 flex-shrink-0" />
-                  <span>Regra da Estrela</span>
-                </div>
-                <p className="text-[11px] text-gray-300 leading-relaxed font-light">
-                  A margem de segurança corresponde à multiplicação do símbolo da estrela nos quatro lados da composição, evitando interferências visuais.
-                </p>
-              </div>
-
-            </div>
-
-            {/* Interactive Canvas Viewport (8 Cols) */}
-            <div className="lg:col-span-8 flex flex-col justify-between bg-black/40 border border-white/10 rounded-3xl overflow-hidden min-h-[400px]">
-              
-              {/* Top info bar */}
-              <div className="px-6 py-4 border-b border-white/10 bg-[#1E1E1E] flex items-center justify-between text-xs text-gray-400">
-                <span className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Canvas Interativo
-                </span>
-                <button 
-                  onClick={() => {
-                    setBrandBg('#1E1E1E');
-                    setBrandLogoStyle('colored');
-                    setStarSize(40);
-                    setShowSafeZone(true);
-                  }}
-                  className="flex items-center gap-1 text-[#EFAC1F] hover:underline"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" /> Redefinir
-                </button>
-              </div>
-
-              {/* Main Visual Arena */}
-              <div 
-                className="flex-1 flex items-center justify-center p-12 transition-all duration-300 relative overflow-hidden"
-                style={{ backgroundColor: brandBg }}
-              >
-                
-                {/* Safe zone visual overlays */}
-                {showSafeZone && (
-                  <div 
-                    className="absolute border border-dashed border-white/30 rounded-xl transition-all pointer-events-none flex items-center justify-center"
-                    style={{
-                      top: `${starSize}px`,
-                      bottom: `${starSize}px`,
-                      left: `${starSize}px`,
-                      right: `${starSize}px`,
-                    }}
-                  >
-                    {/* Corner Stars visualizing safe boundary multiplication */}
-                    <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2">
-                      <OrganicStar className="w-4 h-4 text-white/50" />
-                    </div>
-                    <div className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2">
-                      <OrganicStar className="w-4 h-4 text-white/50" />
-                    </div>
-                    <div className="absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2">
-                      <OrganicStar className="w-4 h-4 text-white/50" />
-                    </div>
-                    <div className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2">
-                      <OrganicStar className="w-4 h-4 text-white/50" />
-                    </div>
-                    <span className="text-[10px] text-white/40 uppercase tracking-widest absolute -bottom-5">Área de Proteção Recomendada</span>
-                  </div>
-                )}
-
-                {/* The Brand Lockup (Simulated page 4 brand composition) */}
-                <div className="text-center relative z-10 select-none">
-                  {brandLogoStyle === 'colored' ? (
-                    <div className="space-y-2">
-                      <h3 className="text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-none text-white">
-                        agência
-                      </h3>
-                      <h4 className="text-2xl sm:text-4xl font-extrabold tracking-normal text-[#369936] uppercase leading-none">
-                        experimental
-                      </h4>
-                      <div className="flex items-center justify-center gap-3 mt-2">
-                        <span className="text-lg sm:text-xl font-bold tracking-tight text-white uppercase">de</span>
-                        {/* Core emblem star of the brand logo */}
-                        <div className="p-1 rounded bg-[#C81517] animate-pulse">
-                          <OrganicStar className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
-                        </div>
-                        <span className="text-lg sm:text-xl font-bold tracking-tight text-[#44ACCB] uppercase">multimídia</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      {/* Monochrome style */}
-                      <h3 className={`text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-none ${brandBg === '#FFFFFF' ? 'text-black' : 'text-white'}`}>
-                        agência
-                      </h3>
-                      <h4 className={`text-2xl sm:text-4xl font-extrabold tracking-normal uppercase leading-none ${brandBg === '#FFFFFF' ? 'text-gray-800' : 'text-gray-200'}`}>
-                        experimental
-                      </h4>
-                      <div className="flex items-center justify-center gap-3 mt-2">
-                        <span className={`text-lg sm:text-xl font-bold tracking-tight uppercase ${brandBg === '#FFFFFF' ? 'text-black' : 'text-white'}`}>de</span>
-                        <div className={`p-1 rounded ${brandBg === '#FFFFFF' ? 'bg-black' : 'bg-white'}`}>
-                          <OrganicStar className={`w-6 h-6 sm:w-8 sm:h-8 ${brandBg === '#FFFFFF' ? 'text-white' : 'text-black'}`} />
-                        </div>
-                        <span className={`text-lg sm:text-xl font-bold tracking-tight uppercase ${brandBg === '#FFFFFF' ? 'text-black' : 'text-white'}`}>multimídia</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-              </div>
-
-              {/* Details and Specs on bottom */}
-              <div className="px-6 py-4 border-t border-white/10 bg-[#191919] grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs text-gray-400">
-                <div>
-                  <span className="block text-[10px] uppercase text-gray-500 font-bold">Tipografia Principal:</span>
-                  <span className="text-white font-medium">Random Grotesque Std Bold</span>
-                </div>
-                <div>
-                  <span className="block text-[10px] uppercase text-gray-500 font-bold">Elemento Símbolo:</span>
-                  <span className="text-white font-medium">Estrela de de (Orgânica)</span>
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <span className="block text-[10px] uppercase text-gray-500 font-bold">Resolução Recomendada:</span>
-                  <span className="text-white font-medium">Mín. 150px em digital</span>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* Projetos & Aplicações (Pág 9 e 11 do manual) */}
-      <section id="portfolio" className="py-24 bg-[#181818] border-t border-b border-white/5 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-            <div className="space-y-3">
-              <span className="text-xs uppercase tracking-widest text-[#44ACCB] font-bold">Aplicações Reais</span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold">Universo de Produções</h2>
-              <p className="text-gray-400 max-w-2xl font-light">
-                O ecossistema visual da agência é flexível e expansivo, adaptando-se a diversos projetos e eventos vinculados à produção acadêmica e corporativa.
-              </p>
-            </div>
-            
-            {/* Filter Buttons */}
-            <div className="flex flex-wrap gap-2">
-              {[
-                { id: 'all', label: 'Todos' },
-                { id: 'design', label: 'Design & Eventos' },
-                { id: 'audiovisual', label: 'Vídeo' },
-                { id: 'som', label: 'Áudio' },
-                { id: 'foto', label: 'Fotografia' },
-                { id: 'web', label: 'Digital' }
-              ].map(cat => (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`px-4 py-2 text-xs rounded-full font-bold uppercase tracking-wider transition-all duration-300 ${activeCategory === cat.id ? 'bg-[#44ACCB] text-black' : 'bg-white/5 text-white hover:bg-white/10'}`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Project Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredPortfolio.map(project => (
-              <div 
-                key={project.id} 
-                className="group bg-[#1E1E1E] rounded-3xl overflow-hidden border border-white/10 flex flex-col justify-between hover:border-white/20 transition-all duration-300 hover:-translate-y-2 shadow-xl"
-              >
-                {/* Visual Area */}
-                <div className={`aspect-video w-full bg-gradient-to-tr ${project.imageBg} p-8 flex flex-col justify-between relative overflow-hidden`}>
-                  {/* Grid element pattern */}
-                  <div className="absolute inset-0 bg-black/10 mix-blend-overlay"></div>
-                  
-                  <div className="flex justify-between items-start relative z-10">
-                    <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-black/60 text-white rounded backdrop-blur">
-                      {project.badge}
-                    </span>
-                    <span className="text-xs font-mono font-bold text-white/80">{project.year}</span>
-                  </div>
-
-                  <div className="relative z-10 flex items-center justify-between">
-                    {/* Custom Organic Star decoration based on project brand */}
-                    <OrganicStar className="w-10 h-10 text-white/30 group-hover:scale-110 transition-transform" />
-                    
-                    {project.category === 'design' && (
-                      <span className="text-xl font-extrabold uppercase font-serif tracking-tight text-white/95">
-                        Ciclo
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Info details */}
-                <div className="p-6 space-y-4">
-                  <h3 className="text-xl font-extrabold group-hover:text-[#44ACCB] transition-colors">{project.title}</h3>
-                  <p className="text-sm text-gray-400 font-light leading-relaxed">{project.description}</p>
-                  
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold uppercase text-[#44ACCB]">
-                    <span>Ver Estudo de Caso</span>
-                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      {/* Simulador de Briefing - Gerador Interativo */}
-      <section id="briefing" className="py-24 relative overflow-hidden">
-        {/* Colorful backdrop light */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#C81517]/5 rounded-full blur-[180px] pointer-events-none"></div>
-
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="bg-white/5 border border-white/10 rounded-3xl p-8 sm:p-12 shadow-2xl">
-            
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-              
-              {/* Form Side */}
-              <div className="lg:col-span-7 space-y-8">
-                <div className="space-y-2">
-                  <span className="text-xs uppercase tracking-widest text-[#EFAC1F] font-bold">Co-criação</span>
-                  <h2 className="text-3xl font-extrabold">Simule o seu Projeto</h2>
-                  <p className="text-sm text-gray-300 font-light">
-                    Quer experimentar e comunicar conosco? Selecione suas preferências estéticas e de mídia para gerar na hora um rascunho de conceito guiado pela agência.
-                  </p>
-                </div>
-
-                <form onSubmit={handleBriefingSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-xs uppercase tracking-widest text-gray-400 block font-bold">Seu Nome / Marca</label>
-                      <input 
-                        type="text" 
-                        placeholder="Ex: Evento IFBA"
-                        value={briefingForm.nome}
-                        onChange={(e) => setBriefingForm({...briefingForm, nome: e.target.value})}
-                        className="w-full bg-[#1E1E1E] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs uppercase tracking-widest text-gray-400 block font-bold">E-mail para Retorno</label>
-                      <input 
-                        type="email" 
-                        placeholder="contato@exemplo.com"
-                        value={briefingForm.email}
-                        onChange={(e) => setBriefingForm({...briefingForm, email: e.target.value})}
-                        className="w-full bg-[#1E1E1E] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-xs uppercase tracking-widest text-gray-400 block font-bold">Principal Mídia Desejada</label>
-                      <select 
-                        value={briefingForm.tipo}
-                        onChange={(e) => setBriefingForm({...briefingForm, tipo: e.target.value})}
-                        className="w-full bg-[#1E1E1E] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
-                      >
-                        <option value="audiovisual">Vídeo (Audiovisual)</option>
-                        <option value="design">Design / Identidade Visual</option>
-                        <option value="som">Podcasts & Áudio</option>
-                        <option value="foto">Fotografia Coletiva</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs uppercase tracking-widest text-gray-400 block font-bold">Atmosfera Estética (Vibe)</label>
-                      <select 
-                        value={briefingForm.vibe}
-                        onChange={(e) => setBriefingForm({...briefingForm, vibe: e.target.value})}
-                        className="w-full bg-[#1E1E1E] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
-                      >
-                        <option value="experimental">Super Experimental / Jovem</option>
-                        <option value="moderno">Moderno & Minimalista</option>
-                        <option value="institucional">Institucional Equilibrado (IFBA)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-xs uppercase tracking-widest text-gray-400 block font-bold">Objetivo Curto do Projeto</label>
-                    <textarea 
-                      rows="3"
-                      placeholder="Descreva brevemente o que você gostaria de construir com os estudantes..."
-                      value={briefingForm.descricao}
-                      onChange={(e) => setBriefingForm({...briefingForm, descricao: e.target.value})}
-                      className="w-full bg-[#1E1E1E] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
-                    ></textarea>
-                  </div>
-
-                  <button 
-                    type="submit"
-                    className="w-full py-4 bg-[#C81517] hover:bg-red-700 text-white font-bold rounded-xl tracking-wider uppercase text-xs flex items-center justify-center gap-2 transition-all hover:scale-102"
-                  >
-                    <Sparkles className="w-4 h-4 text-yellow-400" />
-                    Gerar Conceito & Enviar Proposta
-                  </button>
-                </form>
-              </div>
-
-              {/* Dynamic Result Side (5 Cols) */}
-              <div className="lg:col-span-5 h-full flex flex-col justify-between">
-                {briefingResult ? (
-                  <div className="bg-[#1E1E1E] border border-[#C81517]/30 rounded-2xl p-6 space-y-6 animate-fade-in relative overflow-hidden">
-                    {/* Glowing highlight in corner */}
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-[#C81517]/10 rounded-full blur-xl"></div>
-                    
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-[#C81517]/10 text-[#C81517]">
-                        <OrganicStar className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-gray-200">Proposta de Conceito</h4>
-                        <span className="text-[10px] uppercase text-gray-500 font-mono">ID: {Math.floor(1000 + Math.random() * 9000)}</span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <span className="text-[10px] uppercase font-bold tracking-widest text-[#EFAC1F] block mb-1">Direcionamento Criativo:</span>
-                        <p className="text-xs text-gray-300 leading-relaxed bg-white/5 p-3 rounded-lg border border-white/5 font-light">
-                          {briefingResult.conceito}
-                        </p>
-                      </div>
-
-                      <div>
-                        <span className="text-[10px] uppercase font-bold tracking-widest text-[#44ACCB] block mb-1">Ideia do Produto Multimídia:</span>
-                        <p className="text-xs text-gray-300 leading-relaxed bg-white/5 p-3 rounded-lg border border-white/5 font-light">
-                          {briefingResult.ideia}
-                        </p>
-                      </div>
-
-                      <div>
-                        <span className="text-[10px] uppercase font-bold tracking-widest text-[#369936] block mb-2">Paleta Sugerida pelo Manual:</span>
-                        <div className="flex items-center gap-2">
-                          {briefingResult.sugestaoCores.map((color, idx) => (
-                            <div key={idx} className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded border border-white/5">
-                              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }}></span>
-                              <span className="text-[9px] font-mono font-bold text-gray-400 uppercase">{color}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-white/10 text-[11px] text-gray-400 flex items-center justify-between">
-                      <span>Proposta enviada para análise!</span>
-                      <span className="text-[#369936] flex items-center gap-1">
-                        <Check className="w-3.5 h-3.5" /> Ativo
-                      </span>
-                    </div>
-
-                  </div>
-                ) : (
-                  <div className="h-full min-h-[300px] border border-dashed border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center text-center space-y-4 text-gray-400">
-                    <div className="p-4 rounded-full bg-white/5 text-[#EFAC1F]">
-                      <Sparkles className="w-8 h-8 animate-pulse" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-white text-sm">Aguardando Escolha</h4>
-                      <p className="text-xs text-gray-400 font-light mt-1 max-w-xs">
-                        Preencha o formulário ao lado para simular o conceito da Agência e ver a ideia aparecer aqui.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Footer (Pág 13 do manual) */}
-      <footer className="bg-black/60 border-t border-white/10 pt-16 pb-12 text-gray-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-            
-            {/* Column 1 - Brand concept summary */}
-            <div className="space-y-4">
-              <a href="#inicio" className="flex items-center gap-2">
-                <span className="font-extrabold text-lg tracking-tight uppercase leading-none block">
-                  agência<br/>
-                  <span className="text-[#369936]">experimental</span>
-                </span>
-                <OrganicStar className="w-4 h-4 text-[#C81517]" />
-              </a>
-              <p className="text-xs text-gray-400 font-light leading-relaxed">
-                Este projeto foi desenvolvido com o objetivo de representar a criatividade, a diversidade e o caráter experimental que fazem parte da essência do curso de Produção Multimídia.
-              </p>
-            </div>
-
-            {/* Column 2 - Quick Navigation */}
-            <div className="space-y-4">
-              <h4 className="text-xs uppercase tracking-widest text-white font-bold">Navegação</h4>
-              <ul className="space-y-2 text-xs">
-                <li><a href="#inicio" className="hover:text-white transition-colors">Início</a></li>
-                <li><a href="#conceito" className="hover:text-white transition-colors">Manifesto</a></li>
-                <li><a href="#laboratorio" className="hover:text-white transition-colors">Laboratório de Marca</a></li>
-                <li><a href="#portfolio" className="hover:text-white transition-colors">Galeria de Projetos</a></li>
-              </ul>
-            </div>
-
-            {/* Column 3 - Course Connection */}
-            <div className="space-y-4">
-              <h4 className="text-xs uppercase tracking-widest text-white font-bold">O Curso</h4>
-              <p className="text-xs text-gray-400 leading-relaxed font-light">
-                Produção Multimídia no IFBA.<br />
-                Um espaço plural, dinâmico e criativo de encontro de diferentes culturas soteropolitanas e baianas.
-              </p>
-            </div>
-
-            {/* Column 4 - Contact Info & Socials */}
-            <div className="space-y-4">
-              <h4 className="text-xs uppercase tracking-widest text-white font-bold">Contato & Endereço</h4>
-              <ul className="space-y-2 text-xs text-gray-400 font-light">
-                <li>Instituto Federal da Bahia - IFBA</li>
-                <li>Salvador - Bahia, Brasil</li>
-                <li>agencia.multimidia@ifba.edu.br</li>
-              </ul>
-            </div>
-
-          </div>
-
-          {/* Bottom copyright alignment */}
-          <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-            <p>© {new Date().getFullYear()} Agência Experimental de Produção Multimídia. Todos os direitos reservados ao IFBA.</p>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#EFAC1F]">Desenvolvido com energia e colaboração</span>
-              <OrganicStar className="w-3.5 h-3.5 text-[#C81517]" />
-            </div>
-          </div>
-
-        </div>
-      </footer>
-
+    <!-- Notificação Flutuante (Toast) -->
+    <div 
+        x-show="toastMessage" 
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 translate-y-4"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-4"
+        class="fixed bottom-5 right-5 z-50 bg-[#C81517] border border-red-500 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3"
+        style="display: none;"
+    >
+        <!-- Estrela Orgânica Decorativa -->
+        <svg viewBox="0 0 100 100" class="w-5 h-5 text-yellow-400 animate-spin-slow" fill="currentColor">
+            <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+        </svg>
+        <span class="font-medium text-sm" x-text="toastMessage"></span>
     </div>
-  );
-}
+
+    <!-- Cabeçalho / Navegação -->
+    <header class="sticky top-0 z-40 bg-[#1E1E1E]/95 backdrop-blur border-b border-white/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Logo baseada na pág 4 & 6 do manual -->
+            <a href="#inicio" class="flex items-center gap-2 group">
+                <div class="relative">
+                    <span class="font-display font-extrabold text-xl tracking-tight uppercase leading-none block">
+                        agência<br/>
+                        <span class="text-[#369936]">experimental</span>
+                    </span>
+                    <div class="absolute -top-1 -right-3">
+                        <svg viewBox="0 0 100 100" class="w-5 h-5 text-[#C81517] animate-spin-slow" fill="currentColor">
+                            <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="h-8 w-[1px] bg-white/20 mx-2 hidden sm:block"></div>
+                <span class="text-[10px] uppercase tracking-[0.2em] text-gray-400 leading-tight hidden sm:block">
+                    produção<br/>multimídia
+                </span>
+            </a>
+
+            <!-- Navegação Desktop -->
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="#conceito" class="text-sm font-medium hover:text-[#369936] transition-colors">Conceito</a>
+                <a href="#laboratorio" class="text-sm font-medium hover:text-[#EFAC1F] transition-colors">Laboratório de Marca</a>
+                <a href="#portfolio" class="text-sm font-medium hover:text-[#44ACCB] transition-colors">Projetos</a>
+                <a href="#briefing" class="text-sm font-medium hover:text-[#E85900] transition-colors">Simulador</a>
+                <a href="#briefing" class="bg-[#C81517] hover:bg-red-700 text-white text-xs uppercase font-bold tracking-widest px-5 py-2.5 rounded-full transition-all duration-300 hover:scale-105 font-display">
+                    Criar Projeto
+                </a>
+            </nav>
+
+            <!-- Botão Menu Mobile -->
+            <button 
+                class="md:hidden text-white hover:text-[#369936] transition-colors"
+                @click="mobileMenuOpen = !mobileMenuOpen"
+            >
+                <template x-if="!mobileMenuOpen">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </template>
+                <template x-if="mobileMenuOpen">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </template>
+            </button>
+        </div>
+
+        <!-- Menu Dropdown Mobile -->
+        <div 
+            x-show="mobileMenuOpen" 
+            x-transition
+            class="md:hidden bg-[#1E1E1E] border-t border-white/10 px-6 py-6 space-y-4 absolute top-20 left-0 w-full shadow-2xl"
+            style="display: none;"
+        >
+            <a href="#conceito" @click="mobileMenuOpen = false" class="block text-lg font-medium hover:text-[#369936]">Conceito</a>
+            <a href="#laboratorio" @click="mobileMenuOpen = false" class="block text-lg font-medium hover:text-[#EFAC1F]">Laboratório de Marca</a>
+            <a href="#portfolio" @click="mobileMenuOpen = false" class="block text-lg font-medium hover:text-[#44ACCB]">Projetos</a>
+            <a href="#briefing" @click="mobileMenuOpen = false" class="block text-lg font-medium hover:text-[#E85900]">Simulador</a>
+            <div class="pt-4 border-t border-white/10">
+                <a href="#briefing" @click="mobileMenuOpen = false" class="w-full text-center block bg-[#C81517] hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-all font-display">
+                    Novo Briefing
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Seção Hero -->
+    <section id="inicio" class="relative min-h-[calc(100vh-80px)] flex items-center py-20 overflow-hidden">
+        <!-- Efeitos de Luz no Fundo -->
+        <div class="absolute top-1/4 left-10 w-96 h-96 bg-[#369936]/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-1/4 right-10 w-96 h-96 bg-[#C81517]/10 rounded-full blur-[120px] pointer-events-none"></div>
+        
+        <!-- Estrelas Flutuantes Decorativas -->
+        <div class="absolute top-24 right-[15%] text-[#EFAC1F]/20 animate-pulse pointer-events-none hidden lg:block">
+            <svg viewBox="0 0 100 100" class="w-24 h-24" fill="currentColor">
+                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+            </svg>
+        </div>
+        <div class="absolute bottom-12 left-[12%] text-[#44ACCB]/30 animate-bounce pointer-events-none hidden lg:block">
+            <svg viewBox="0 0 100 100" class="w-16 h-16" fill="currentColor">
+                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Conteúdo Esquerdo -->
+                <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs uppercase tracking-widest text-gray-300">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#369936] animate-ping"></span>
+                        Agência Experimental de Produção Multimídia
+                    </div>
+
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-none text-white font-display">
+                        Criar,<br />
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#369936] via-[#EFAC1F] to-[#C81517]">
+                          experimentar
+                        </span><br />
+                        e comunicar.
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-gray-300 font-light max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Onde diferentes linguagens coexistem e se transformam constantemente. Um ecossistema criativo jovem, imersivo e inovador moldado no coração do IFBA.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a 
+                            href="#briefing" 
+                            class="w-full sm:w-auto px-8 py-4 bg-[#C81517] hover:bg-red-700 text-white rounded-xl font-bold tracking-wide flex items-center justify-center gap-3 transition-all duration-300 hover:translate-x-1 font-display"
+                        >
+                            Iniciar um Briefing
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                        <a 
+                            href="#laboratorio" 
+                            class="w-full sm:w-auto px-8 py-4 bg-white/5 hover:bg-white/10 text-white border border-white/15 rounded-xl font-bold tracking-wide flex items-center justify-center gap-2 transition-all font-display"
+                        >
+                            <svg class="w-5 h-5 text-[#EFAC1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                            Brincar com a Marca
+                        </a>
+                    </div>
+
+                    <!-- Atributos do Manual (Pág 2) -->
+                    <div class="pt-8 border-t border-white/10">
+                        <p class="text-xs uppercase tracking-widest text-gray-400 mb-4 font-bold">Nossos Cinco Pilares Conceituais:</p>
+                        <div class="flex flex-wrap justify-center lg:justify-start gap-3 text-xs">
+                            <span class="px-3 py-1.5 rounded-md bg-[#369936]/15 border border-[#369936]/30 text-[#369936] font-semibold">Juventude</span>
+                            <span class="px-3 py-1.5 rounded-md bg-[#C81517]/15 border border-[#C81517]/30 text-[#C81517] font-semibold">Criatividade</span>
+                            <span class="px-3 py-1.5 rounded-md bg-[#EFAC1F]/15 border border-[#EFAC1F]/30 text-[#EFAC1F] font-semibold">Imersão</span>
+                            <span class="px-3 py-1.5 rounded-md bg-[#44ACCB]/15 border border-[#44ACCB]/30 text-[#44ACCB] font-semibold">Experimentação</span>
+                            <span class="px-3 py-1.5 rounded-md bg-[#E85900]/15 border border-[#E85900]/30 text-[#E85900] font-semibold">Inovação</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Elemento Visual Interativo (Direita) -->
+                <div class="lg:col-span-5 flex justify-center relative">
+                    <div class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
+                        
+                        <!-- Círculo Pontilhado Rotativo -->
+                        <div class="absolute inset-0 border-2 border-dashed border-white/20 rounded-full animate-spin-slow"></div>
+                        
+                        <!-- Elementos Multimídia orbitando -->
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
+                            <div class="w-8 h-8 rounded-full bg-[#369936] flex items-center justify-center shadow-lg shadow-[#369936]/50">
+                                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            </div>
+                            <span class="text-[9px] uppercase font-bold tracking-widest bg-[#1E1E1E] px-2 py-0.5 rounded border border-white/10">Vídeo</span>
+                        </div>
+
+                        <div class="absolute bottom-4 right-4 flex flex-col items-center gap-1">
+                            <div class="w-8 h-8 rounded-full bg-[#44ACCB] flex items-center justify-center shadow-lg shadow-[#44ACCB]/50">
+                                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                            </div>
+                            <span class="text-[9px] uppercase font-bold tracking-widest bg-[#1E1E1E] px-2 py-0.5 rounded border border-white/10">Áudio</span>
+                        </div>
+
+                        <div class="absolute bottom-4 left-4 flex flex-col items-center gap-1">
+                            <div class="w-8 h-8 rounded-full bg-[#EFAC1F] flex items-center justify-center shadow-lg shadow-[#EFAC1F]/50">
+                                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                            </div>
+                            <span class="text-[9px] uppercase font-bold tracking-widest bg-[#1E1E1E] px-2 py-0.5 rounded border border-white/10">Design</span>
+                        </div>
+
+                        <!-- Estrela Central Rotativa -->
+                        <div class="w-56 h-56 rounded-full bg-gradient-to-tr from-white/5 to-white/10 border border-white/10 p-8 flex items-center justify-center relative shadow-inner group hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-4 rounded-full border border-[#C81517]/20 group-hover:border-[#C81517]/40 transition-colors"></div>
+                            <svg viewBox="0 0 100 100" class="w-32 h-32 text-[#C81517] drop-shadow-[0_0_25px_rgba(200,21,23,0.4)] animate-pulse transition-transform group-hover:rotate-12 duration-500" fill="currentColor">
+                                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção Conceito & Manifesto (Manual Pág 2 e 3) -->
+    <section id="conceito" class="py-24 bg-black/30 border-t border-b border-white/5 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                
+                <!-- Metáfora Visual da Marca -->
+                <div class="space-y-6">
+                    <div class="aspect-square bg-gradient-to-br from-[#1E1E1E] to-[#2a2a2a] rounded-3xl p-8 border border-white/15 relative overflow-hidden flex flex-col justify-between shadow-2xl">
+                        <!-- Grade Decorativa de Produção -->
+                        <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+                        
+                        <div class="flex justify-between items-start relative z-10">
+                            <div>
+                                <span class="text-xs uppercase tracking-widest text-[#EFAC1F] font-bold">Estética & Conceito</span>
+                                <h4 class="text-2xl font-bold font-display mt-1">A Estrela Orgânica</h4>
+                            </div>
+                            <svg viewBox="0 0 100 100" class="w-12 h-12 text-[#C81517] animate-pulse" fill="currentColor">
+                                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                            </svg>
+                        </div>
+
+                        <div class="space-y-4 relative z-10">
+                            <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                                <p class="text-sm text-gray-300 italic leading-relaxed font-light">
+                                    "A estrela faz referência tanto à valorização das produções multimidiáticas quanto ao imaginário coletivo das estrelas do cinema, da música e das artes visuais, aproximando a marca do universo criativo que ela representa."
+                                </p>
+                            </div>
+                            <div class="flex gap-4 text-xs text-gray-400 font-semibold">
+                                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#369936]"></span> Rigidez Técnica</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#C81517]"></span> Expressão Autoral</span>
+                            </div>
+                        </div>
+
+                        <!-- Paleta Cromática Linear -->
+                        <div class="flex gap-2 relative z-10">
+                            <div class="h-4 w-full rounded bg-[#369936]" title="Verde Oficial"></div>
+                            <div class="h-4 w-full rounded bg-[#C81517]" title="Vermelho Oficial"></div>
+                            <div class="h-4 w-full rounded bg-[#EFAC1F]" title="Amarelo Oficial"></div>
+                            <div class="h-4 w-full rounded bg-[#E85900]" title="Laranja Oficial"></div>
+                            <div class="h-4 w-full rounded bg-[#44ACCB]" title="Azul Oficial"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conteúdo Narrativo -->
+                <div class="space-y-8">
+                    <div>
+                        <span class="text-xs uppercase tracking-widest text-[#369936] font-bold">Origem & Identidade</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold mt-2 leading-tight font-display">
+                            A fusão entre o técnico e o experimental.
+                        </h2>
+                    </div>
+
+                    <div class="space-y-6 text-gray-300 font-light leading-relaxed">
+                        <p>
+                            A identidade visual da <strong class="text-white font-semibold">Agência Experimental de Produção Multimídia</strong> nasce da união estética com a instituição do <strong class="text-white font-semibold">IFBA</strong>, gerando pertencimento e contemporaneidade imediatos.
+                        </p>
+                        <p>
+                            A composição mistura uma tipografia de estrutura mais rígida e moderna com interferências orgânicas, traços manuais e elementos fluidos, criando um contraste marcante de forte personalidade visual.
+                        </p>
+                        <p>
+                            Esta relação contínua reforça o nosso propósito diário: unir inteligência estratégica, inovação tecnológica e expressão artística autoral em uma identidade única e memorável.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6 pt-6 border-t border-white/10">
+                        <div>
+                          <h5 class="text-3xl font-extrabold text-[#EFAC1F] font-display">100%</h5>
+                          <p class="text-xs uppercase tracking-widest text-gray-400 mt-1 font-bold">Estudantil e Autoral</p>
+                        </div>
+                        <div>
+                          <h5 class="text-3xl font-extrabold text-[#44ACCB] font-display">IFBA</h5>
+                          <p class="text-xs uppercase tracking-widest text-gray-400 mt-1 font-bold">Conexão Institucional</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção Laboratório de Marca / Playground (Manual Pág 5, 6 e 7) -->
+    <section id="laboratorio" class="py-24 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+            <div class="text-center space-y-4 max-w-3xl mx-auto mb-16">
+                <span class="text-xs uppercase tracking-widest text-[#C81517] font-bold">Laboratório de Teste</span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold font-display">Playground da Identidade</h2>
+                <p class="text-gray-300 font-light">
+                    Experimente as diretrizes e regras visuais do manual. Altere as cores de fundo, ajuste a escala da margem de segurança e explore a flexibilidade cromática da agência.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                
+                <!-- Painel de Controle (4 Colunas) -->
+                <div class="lg:col-span-4 bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-8">
+                  
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-[#EFAC1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                            <h3 class="font-bold text-lg font-display">Ajustes Dinâmicos</h3>
+                        </div>
+
+                        <!-- 1. Seleção de Cor de Fundo -->
+                        <div class="space-y-3">
+                            <label class="text-xs uppercase tracking-widest text-gray-400 block font-bold">Cor de Fundo da Agência</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button @click="brandBg = '#1E1E1E'" class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 relative border-transparent bg-[#1E1E1E]" :class="brandBg === '#1E1E1E' ? '!border-white scale-105' : ''" title="Preto Oficial"></button>
+                                <button @click="brandBg = '#369936'" class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 relative border-transparent bg-[#369936]" :class="brandBg === '#369936' ? '!border-white scale-105' : ''" title="Verde IFBA"></button>
+                                <button @click="brandBg = '#C81517'" class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 relative border-transparent bg-[#C81517]" :class="brandBg === '#C81517' ? '!border-white scale-105' : ''" title="Vermelho IFBA"></button>
+                                <button @click="brandBg = '#EFAC1F'" class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 relative border-transparent bg-[#EFAC1F]" :class="brandBg === '#EFAC1F' ? '!border-white scale-105' : ''" title="Amarelo"></button>
+                                <button @click="brandBg = '#E85900'" class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 relative border-transparent bg-[#E85900]" :class="brandBg === '#E85900' ? '!border-white scale-105' : ''" title="Laranja"></button>
+                                <button @click="brandBg = '#44ACCB'" class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 relative border-transparent bg-[#44ACCB]" :class="brandBg === '#44ACCB' ? '!border-white scale-105' : ''" title="Azul"></button>
+                                <button @click="brandBg = '#FFFFFF'" class="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 relative border-transparent bg-[#FFFFFF]" :class="brandBg === '#FFFFFF' ? '!border-black scale-105' : ''" title="Branco"></button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Contraste do Logotipo -->
+                        <div class="space-y-3">
+                            <label class="text-xs uppercase tracking-widest text-gray-400 block font-bold">Estilo de Cores do Logo</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button
+                                    @click="brandLogoStyle = 'colored'"
+                                    class="px-3 py-2 text-xs rounded-lg font-bold border transition-all font-display"
+                                    :class="brandLogoStyle === 'colored' ? 'bg-white text-black border-white' : 'bg-transparent text-white border-white/20 hover:bg-white/5'"
+                                >
+                                    Colorido Oficial
+                                </button>
+                                <button
+                                    @click="brandLogoStyle = 'monochrome'"
+                                    class="px-3 py-2 text-xs rounded-lg font-bold border transition-all font-display"
+                                    :class="brandLogoStyle === 'monochrome' ? 'bg-white text-black border-white' : 'bg-transparent text-white border-white/20 hover:bg-white/5'"
+                                >
+                                    Branco / Escuro
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3. Controle da Área de Segurança (Pág 7 do manual: "Margem de segurança definida a partir da estrela") -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs uppercase tracking-widest text-gray-400 font-bold flex items-center gap-1">
+                                    Margem de Proteção (Respiro)
+                                </label>
+                                <span class="text-xs font-mono text-gray-300" x-text="starSize + 'px'"></span>
+                            </div>
+                            <input
+                                type="range"
+                                min="20"
+                                max="100"
+                                x-model="starSize"
+                                class="w-full accent-[#C81517] bg-white/10 rounded-lg appearance-none h-2 cursor-pointer"
+                            />
+                            <div class="flex items-center justify-between text-[10px] text-gray-400">
+                                <span>Mínimo</span>
+                                <button 
+                                    @click="showSafeZone = !showSafeZone" 
+                                    class="underline hover:text-white"
+                                    :class="showSafeZone ? 'text-[#369936] font-bold' : ''"
+                                    x-text="showSafeZone ? 'Ocultar Guia Visual' : 'Mostrar Guia Visual'"
+                                >
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nota técnica baseada na pág 7 do manual -->
+                    <div class="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                        <div class="flex items-center gap-2 text-xs text-[#EFAC1F] font-bold">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Regra da Estrela</span>
+                        </div>
+                        <p class="text-[11px] text-gray-300 leading-relaxed font-light">
+                            A margem de segurança corresponde à multiplicação do símbolo da estrela nos quatro lados da composição, evitando interferências visuais e garantindo a perfeita leitura.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Canvas de Visualização Interativo (8 Colunas) -->
+                <div class="lg:col-span-8 flex flex-col justify-between bg-black/40 border border-white/10 rounded-3xl overflow-hidden min-h-[420px]">
+                  
+                    <!-- Barra Superior do Canvas -->
+                    <div class="px-6 py-4 border-b border-white/10 bg-[#1E1E1E] flex items-center justify-between text-xs text-gray-400">
+                        <span class="flex items-center gap-2 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Canvas Interativo da Agência
+                        </span>
+                        <button 
+                            @click="resetBrandPlayground"
+                            class="flex items-center gap-1.5 text-[#EFAC1F] hover:underline"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18"/></svg> Redefinir
+                        </button>
+                    </div>
+
+                    <!-- Arena de Estilização Dinâmica -->
+                    <div 
+                        class="flex-1 flex items-center justify-center p-12 transition-all duration-300 relative overflow-hidden"
+                        :style="'background-color: ' + brandBg"
+                    >
+                        
+                        <!-- Linhas Pontilhadas de Área de Segurança -->
+                        <div 
+                            x-show="showSafeZone"
+                            class="absolute border border-dashed rounded-xl transition-all pointer-events-none flex items-center justify-center"
+                            :style="'top: ' + starSize + 'px; bottom: ' + starSize + 'px; left: ' + starSize + 'px; right: ' + starSize + 'px;'"
+                            :class="brandBg === '#FFFFFF' ? 'border-black/30' : 'border-white/30'"
+                        >
+                            <!-- Estrelas delimitadoras nos cantos correspondendo à pág 7 do manual -->
+                            <div class="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2">
+                                <svg viewBox="0 0 100 100" class="w-4 h-4" :class="brandBg === '#FFFFFF' ? 'text-black/40' : 'text-white/40'" fill="currentColor">
+                                    <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                                </svg>
+                            </div>
+                            <div class="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2">
+                                <svg viewBox="0 0 100 100" class="w-4 h-4" :class="brandBg === '#FFFFFF' ? 'text-black/40' : 'text-white/40'" fill="currentColor">
+                                    <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                                </svg>
+                            </div>
+                            <div class="absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2">
+                                <svg viewBox="0 0 100 100" class="w-4 h-4" :class="brandBg === '#FFFFFF' ? 'text-black/40' : 'text-white/40'" fill="currentColor">
+                                    <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                                </svg>
+                            </div>
+                            <div class="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2">
+                                <svg viewBox="0 0 100 100" class="w-4 h-4" :class="brandBg === '#FFFFFF' ? 'text-black/40' : 'text-white/40'" fill="currentColor">
+                                    <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                                </svg>
+                            </div>
+                            <span class="text-[9px] uppercase tracking-widest absolute -bottom-5" :class="brandBg === '#FFFFFF' ? 'text-black/50' : 'text-white/40'">Área de Segurança Estimada</span>
+                        </div>
+
+                        <!-- Aplicação da Logomarca Adaptável (Fidelidade pág 4 e 6) -->
+                        <div class="text-center relative z-10 select-none">
+                            
+                            <!-- Opção 1: Colorido Oficial -->
+                            <template x-if="brandLogoStyle === 'colored'">
+                                <div class="space-y-1 sm:space-y-2">
+                                    <h3 class="text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-none font-display text-white">
+                                        agência
+                                    </h3>
+                                    <h4 class="text-2xl sm:text-4xl font-extrabold tracking-normal text-[#369936] uppercase leading-none font-display">
+                                        experimental
+                                    </h4>
+                                    <div class="flex items-center justify-center gap-3 mt-1 sm:mt-2">
+                                        <span class="text-lg sm:text-xl font-bold tracking-tight text-white uppercase font-display">de</span>
+                                        <div class="p-1 rounded bg-[#C81517] animate-pulse">
+                                            <svg viewBox="0 0 100 100" class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor">
+                                                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                                            </svg>
+                                        </div>
+                                        <span class="text-lg sm:text-xl font-bold tracking-tight text-[#44ACCB] uppercase font-display">multimídia</span>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Opção 2: Monocromático de Alto Contraste -->
+                            <template x-if="brandLogoStyle === 'monochrome'">
+                                <div class="space-y-1 sm:space-y-2">
+                                    <h3 class="text-3xl sm:text-5xl font-extrabold tracking-tight uppercase leading-none font-display" :class="brandBg === '#FFFFFF' ? 'text-black' : 'text-white'">
+                                        agência
+                                    </h3>
+                                    <h4 class="text-2xl sm:text-4xl font-extrabold tracking-normal uppercase leading-none font-display" :class="brandBg === '#FFFFFF' ? 'text-gray-800' : 'text-gray-200'">
+                                        experimental
+                                    </h4>
+                                    <div class="flex items-center justify-center gap-3 mt-1 sm:mt-2">
+                                        <span class="text-lg sm:text-xl font-bold tracking-tight uppercase font-display" :class="brandBg === '#FFFFFF' ? 'text-black' : 'text-white'">de</span>
+                                        <div class="p-1 rounded" :class="brandBg === '#FFFFFF' ? 'bg-black' : 'bg-white'">
+                                            <svg viewBox="0 0 100 100" class="w-6 h-6 sm:w-8 sm:h-8" :class="brandBg === '#FFFFFF' ? 'text-white' : 'text-black'" fill="currentColor">
+                                                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                                            </svg>
+                                        </div>
+                                        <span class="text-lg sm:text-xl font-bold tracking-tight uppercase font-display" :class="brandBg === '#FFFFFF' ? 'text-black' : 'text-white'">multimídia</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                    </div>
+
+                    <!-- Rodapé informativo do Laboratório -->
+                    <div class="px-6 py-4 border-t border-white/10 bg-[#191919] grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs text-gray-400">
+                        <div>
+                            <span class="block text-[10px] uppercase text-gray-500 font-bold">Tipografia Principal:</span>
+                            <span class="text-white font-medium">Random Grotesque Std Bold</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase text-gray-500 font-bold">Elemento de Margem:</span>
+                            <span class="text-white font-medium">Estrela de de (Vetor Orgânico)</span>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <span class="block text-[10px] uppercase text-gray-500 font-bold">Resolução Sugerida:</span>
+                            <span class="text-white font-medium">Mín. 150px em ambientes digitais</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Galeria de Projetos & Aplicações (Manual Pág 9 e 11) -->
+    <section id="portfolio" class="py-24 bg-[#181818] border-t border-b border-white/5 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+                <div class="space-y-3">
+                    <span class="text-xs uppercase tracking-widest text-[#44ACCB] font-bold">Aplicações Reais</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold font-display">Universo de Produções</h2>
+                    <p class="text-gray-400 max-w-2xl font-light">
+                        O sistema visual da agência é dinâmico e flexível, permitindo infinitos desdobramentos para eventos acadêmicos, produtos de entretenimento e ações digitais.
+                    </p>
+                </div>
+                
+                <!-- Botões de Filtro Baseados na Reatividade do Alpine -->
+                <div class="flex flex-wrap gap-2">
+                    <button @click="activeCategory = 'all'" :class="activeCategory === 'all' ? 'bg-[#44ACCB] text-black' : 'bg-white/5 text-white hover:bg-white/10'" class="px-4 py-2 text-xs rounded-full font-bold uppercase tracking-wider transition-all duration-300 font-display">Todos</button>
+                    <button @click="activeCategory = 'design'" :class="activeCategory === 'design' ? 'bg-[#44ACCB] text-black' : 'bg-white/5 text-white hover:bg-white/10'" class="px-4 py-2 text-xs rounded-full font-bold uppercase tracking-wider transition-all duration-300 font-display">Design & Eventos</button>
+                    <button @click="activeCategory = 'audiovisual'" :class="activeCategory === 'audiovisual' ? 'bg-[#44ACCB] text-black' : 'bg-white/5 text-white hover:bg-white/10'" class="px-4 py-2 text-xs rounded-full font-bold uppercase tracking-wider transition-all duration-300 font-display">Vídeo</button>
+                    <button @click="activeCategory = 'som'" :class="activeCategory === 'som' ? 'bg-[#44ACCB] text-black' : 'bg-white/5 text-white hover:bg-white/10'" class="px-4 py-2 text-xs rounded-full font-bold uppercase tracking-wider transition-all duration-300 font-display">Áudio</button>
+                    <button @click="activeCategory = 'foto'" :class="activeCategory === 'foto' ? 'bg-[#44ACCB] text-black' : 'bg-white/5 text-white hover:bg-white/10'" class="px-4 py-2 text-xs rounded-full font-bold uppercase tracking-wider transition-all duration-300 font-display">Fotografia</button>
+                </div>
+            </div>
+
+            <!-- Lista de Projetos Interativa (Filtrada por Alpine) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Projeto 1: Ciclo de Debates (Focado na pág 9 do manual) -->
+                <div 
+                    x-show="activeCategory === 'all' || activeCategory === 'design'"
+                    class="group bg-[#1E1E1E] rounded-3xl overflow-hidden border border-white/10 flex flex-col justify-between hover:border-white/20 transition-all duration-300 hover:-translate-y-2 shadow-xl"
+                >
+                    <div class="aspect-video w-full bg-gradient-to-tr from-red-600 to-orange-500 p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute inset-0 bg-black/15 mix-blend-overlay"></div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-black/60 text-white rounded backdrop-blur">
+                                Identidade de Evento
+                            </span>
+                            <span class="text-xs font-mono font-bold text-white/80">2026</span>
+                        </div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <svg viewBox="0 0 100 100" class="w-10 h-10 text-white/30 group-hover:scale-110 transition-transform" fill="currentColor">
+                                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                            </svg>
+                            <span class="text-xl font-extrabold uppercase font-display tracking-tight text-white/95">Ciclo</span>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <h3 class="text-xl font-extrabold group-hover:text-[#44ACCB] transition-colors font-display">Ciclo de Debates</h3>
+                        <p class="text-sm text-gray-400 font-light leading-relaxed">Desdobramento expansivo do sistema visual da agência para evento integrado de discussões criativas do IFBA.</p>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold uppercase text-[#44ACCB]">
+                            <span>Explorar Detalhes</span>
+                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projeto 2: Curta-Metragem -->
+                <div 
+                    x-show="activeCategory === 'all' || activeCategory === 'audiovisual'"
+                    class="group bg-[#1E1E1E] rounded-3xl overflow-hidden border border-white/10 flex flex-col justify-between hover:border-white/20 transition-all duration-300 hover:-translate-y-2 shadow-xl"
+                >
+                    <div class="aspect-video w-full bg-gradient-to-tr from-emerald-600 to-teal-500 p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute inset-0 bg-black/15 mix-blend-overlay"></div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-black/60 text-white rounded backdrop-blur">
+                                Produção de Vídeo
+                            </span>
+                            <span class="text-xs font-mono font-bold text-white/80">2025</span>
+                        </div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <svg viewBox="0 0 100 100" class="w-10 h-10 text-white/30 group-hover:scale-110 transition-transform" fill="currentColor">
+                                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <h3 class="text-xl font-extrabold group-hover:text-[#44ACCB] transition-colors font-display">Filme "Coexistir"</h3>
+                        <p class="text-sm text-gray-400 font-light leading-relaxed">Documentário experimental investigando a sobreposição de linguagens analógicas e digitais em Salvador.</p>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold uppercase text-[#44ACCB]">
+                            <span>Assistir Teaser</span>
+                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projeto 3: Som -->
+                <div 
+                    x-show="activeCategory === 'all' || activeCategory === 'som'"
+                    class="group bg-[#1E1E1E] rounded-3xl overflow-hidden border border-white/10 flex flex-col justify-between hover:border-white/20 transition-all duration-300 hover:-translate-y-2 shadow-xl"
+                >
+                    <div class="aspect-video w-full bg-gradient-to-tr from-blue-600 to-indigo-600 p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute inset-0 bg-black/15 mix-blend-overlay"></div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-black/60 text-white rounded backdrop-blur">
+                                Sound Design
+                            </span>
+                            <span class="text-xs font-mono font-bold text-white/80">2026</span>
+                        </div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <svg viewBox="0 0 100 100" class="w-10 h-10 text-white/30 group-hover:scale-110 transition-transform" fill="currentColor">
+                                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <h3 class="text-xl font-extrabold group-hover:text-[#44ACCB] transition-colors font-display">Identidade Sonora</h3>
+                        <p class="text-sm text-gray-400 font-light leading-relaxed">Criação de paisagens acústicas industriais misturadas com percussões rítmicas tradicionais da Bahia.</p>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold uppercase text-[#44ACCB]">
+                            <span>Ouvir Faixa</span>
+                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projeto 4: Fotografia -->
+                <div 
+                    x-show="activeCategory === 'all' || activeCategory === 'foto'"
+                    class="group bg-[#1E1E1E] rounded-3xl overflow-hidden border border-white/10 flex flex-col justify-between hover:border-white/20 transition-all duration-300 hover:-translate-y-2 shadow-xl"
+                >
+                    <div class="aspect-video w-full bg-gradient-to-tr from-yellow-500 to-red-500 p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute inset-0 bg-black/15 mix-blend-overlay"></div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-black/60 text-white rounded backdrop-blur">
+                                Fotografia Conceitual
+                            </span>
+                            <span class="text-xs font-mono font-bold text-white/80">2025</span>
+                        </div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <svg viewBox="0 0 100 100" class="w-10 h-10 text-white/30 group-hover:scale-110 transition-transform" fill="currentColor">
+                                <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <h3 class="text-xl font-extrabold group-hover:text-[#44ACCB] transition-colors font-display">Ensaios "Olhares"</h3>
+                        <p class="text-sm text-gray-400 font-light leading-relaxed">Série fotográfica com exposição dupla utilizando filtros de cores saturadas da paleta do IFBA.</p>
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold uppercase text-[#44ACCB]">
+                            <span>Ver Galeria</span>
+                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Simulador de Briefing Interativo (Co-criação) -->
+    <section id="briefing" class="py-24 relative overflow-hidden">
+        <!-- Luz suave de fundo -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#C81517]/5 rounded-full blur-[180px] pointer-events-none"></div>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-8 sm:p-12 shadow-2xl">
+                
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                  
+                    <!-- Formulário de Briefing (Lado Esquerdo) -->
+                    <div class="lg:col-span-7 space-y-8">
+                        <div class="space-y-2">
+                            <span class="text-xs uppercase tracking-widest text-[#EFAC1F] font-bold">Co-criação</span>
+                            <h2 class="text-3xl font-extrabold font-display">Simule seu Projeto</h2>
+                            <p class="text-sm text-gray-300 font-light leading-relaxed">
+                                Quer experimentar e comunicar conosco? Selecione suas preferências estéticas e de mídia para gerar na hora um rascunho de conceito guiado pela agência.
+                            </p>
+                        </div>
+
+                        <!-- Form nativo capturado por Alpine -->
+                        <form @submit.prevent="generateBriefing" class="space-y-6">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="text-xs uppercase tracking-widest text-gray-400 block font-bold">Seu Nome / Marca</label>
+                                    <input 
+                                        type="text" 
+                                        placeholder="Ex: Evento IFBA"
+                                        x-model="briefingForm.nome"
+                                        class="w-full bg-[#1E1E1E] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
+                                        required
+                                    />
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs uppercase tracking-widest text-gray-400 block font-bold">E-mail para Retorno</label>
+                                    <input 
+                                        type="email" 
+                                        placeholder="contato@exemplo.com"
+                                        x-model="briefingForm.email"
+                                        class="w-full bg-[#1E1E1E] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="text-xs uppercase tracking-widest text-gray-400 block font-bold">Mídia Principal</label>
+                                    <select 
+                                        x-model="briefingForm.tipo"
+                                        class="w-full bg-[#1E1E1E] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
+                                    >
+                                        <option value="audiovisual">Vídeo (Audiovisual)</option>
+                                        <option value="design">Design / Identidade Visual</option>
+                                        <option value="som">Podcasts & Áudio</option>
+                                        <option value="foto">Fotografia Coletiva</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs uppercase tracking-widest text-gray-400 block font-bold">Atmosfera (Vibe)</label>
+                                    <select 
+                                        x-model="briefingForm.vibe"
+                                        class="w-full bg-[#1E1E1E] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
+                                    >
+                                        <option value="experimental">Super Experimental / Jovem</option>
+                                        <option value="moderno">Moderno & Minimalista</option>
+                                        <option value="institucional">Institucional Equilibrado (IFBA)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-xs uppercase tracking-widest text-gray-400 block font-bold">Objetivo do Projeto</label>
+                                <textarea 
+                                    rows="3"
+                                    placeholder="Descreva brevemente o que você gostaria de construir com os estudantes..."
+                                    x-model="briefingForm.descricao"
+                                    class="w-full bg-[#1E1E1E] border border-white/10 rounded-xl p-4 text-sm focus:outline-none focus:border-[#C81517] transition-all text-white"
+                                ></textarea>
+                            </div>
+
+                            <button 
+                                type="submit"
+                                class="w-full py-4 bg-[#C81517] hover:bg-red-700 text-white font-bold rounded-xl tracking-wider uppercase text-xs flex items-center justify-center gap-2 transition-all hover:scale-[1.01] font-display"
+                            >
+                                <svg class="w-4 h-4 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                                Gerar Conceito & Enviar Proposta
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Resultado da Simulação (Lado Direito) -->
+                    <div class="lg:col-span-5 h-full flex flex-col justify-between">
+                        
+                        <!-- Condição Alpine: Se houver resultado da geração -->
+                        <template x-if="briefingResult">
+                            <div class="bg-[#1E1E1E] border border-[#C81517]/30 rounded-2xl p-6 space-y-6 relative overflow-hidden">
+                                <!-- Gradiente sutil no canto -->
+                                <div class="absolute top-0 right-0 w-24 h-24 bg-[#C81517]/10 rounded-full blur-xl"></div>
+                                
+                                <div class="flex items-center gap-3">
+                                    <div class="p-2 rounded-lg bg-[#C81517]/10 text-[#C81517]">
+                                        <svg viewBox="0 0 100 100" class="w-6 h-6 animate-pulse" fill="currentColor">
+                                            <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-gray-200 font-display">Proposta Conceitual</h4>
+                                        <span class="text-[10px] uppercase text-gray-500 font-mono">ID PROJETO: #<span x-text="briefingResult.id"></span></span>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div>
+                                        <span class="text-[10px] uppercase font-bold tracking-widest text-[#EFAC1F] block mb-1">Direcionamento Criativo:</span>
+                                        <p class="text-xs text-gray-300 leading-relaxed bg-white/5 p-3 rounded-lg border border-white/5 font-light" x-text="briefingResult.conceito"></p>
+                                    </div>
+
+                                    <div>
+                                        <span class="text-[10px] uppercase font-bold tracking-widest text-[#44ACCB] block mb-1">Ideia do Produto Multimídia:</span>
+                                        <p class="text-xs text-gray-300 leading-relaxed bg-white/5 p-3 rounded-lg border border-white/5 font-light" x-text="briefingResult.ideia"></p>
+                                    </div>
+
+                                    <div>
+                                        <span class="text-[10px] uppercase font-bold tracking-widest text-[#369936] block mb-2">Paleta Sugerida pelo Manual:</span>
+                                        <div class="flex flex-wrap gap-2">
+                                            <template x-for="color in briefingResult.sugestaoCores">
+                                                <div class="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded border border-white/5">
+                                                    <span class="w-2.5 h-2.5 rounded-full" :style="'background-color: ' + color"></span>
+                                                    <span class="text-[9px] font-mono font-bold text-gray-400 uppercase" x-text="color"></span>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-4 border-t border-white/10 text-[11px] text-gray-400 flex items-center justify-between">
+                                    <span>Proposta pré-aprovada!</span>
+                                    <span class="text-[#369936] flex items-center gap-1 font-bold">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Conexão Ativa
+                                    </span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Tela Padrão (Sem Simulação Gerada) -->
+                        <template x-if="!briefingResult">
+                            <div class="h-full min-h-[300px] border border-dashed border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center text-center space-y-4 text-gray-400">
+                                <div class="p-4 rounded-full bg-white/5 text-[#EFAC1F]">
+                                    <svg class="w-8 h-8 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-sm font-display">Aguardando Escolha</h4>
+                                    <p class="text-xs text-gray-400 font-light mt-1 max-w-xs leading-relaxed">
+                                        Preencha o formulário ao lado para simular o conceito da Agência e ver a ideia aparecer instantaneamente aqui.
+                                    </p>
+                                </div>
+                            </div>
+                        </template>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Rodapé Completo da Agência (Manual Pág 13) -->
+    <footer class="bg-black/60 border-t border-white/10 pt-16 pb-12 text-gray-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                
+                <!-- Coluna 1: O Conceito -->
+                <div class="space-y-4">
+                    <a href="#inicio" class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-lg tracking-tight uppercase leading-none block">
+                            agência<br/>
+                            <span class="text-[#369936]">experimental</span>
+                        </span>
+                        <svg viewBox="0 0 100 100" class="w-4 h-4 text-[#C81517]" fill="currentColor">
+                            <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                        </svg>
+                    </a>
+                    <p class="text-xs text-gray-400 font-light leading-relaxed">
+                        Este projeto foi desenvolvido com o objetivo de representar a criatividade, a diversidade e o caráter experimental que fazem parte da essência do curso de Produção Multimídia.
+                    </p>
+                </div>
+
+                <!-- Coluna 2: Links de Navegação -->
+                <div class="space-y-4">
+                    <h4 class="text-xs uppercase tracking-widest text-white font-bold font-display">Navegação</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#inicio" class="hover:text-white transition-colors">Início</a></li>
+                        <li><a href="#conceito" class="hover:text-white transition-colors">Manifesto</a></li>
+                        <li><a href="#laboratorio" class="hover:text-white transition-colors">Laboratório de Marca</a></li>
+                        <li><a href="#portfolio" class="hover:text-white transition-colors">Galeria de Projetos</a></li>
+                    </ul>
+                </div>
+
+                <!-- Coluna 3: Conexão IFBA -->
+                <div class="space-y-4">
+                    <h4 class="text-xs uppercase tracking-widest text-white font-bold font-display">O Curso</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed font-light">
+                        Produção Multimídia no IFBA.<br />
+                        Um espaço plural, dinâmico e criativo de encontro de diferentes culturas soteropolitanas e baianas.
+                    </p>
+                </div>
+
+                <!-- Coluna 4: Contatos Oficiais -->
+                <div class="space-y-4">
+                    <h4 class="text-xs uppercase tracking-widest text-white font-bold font-display">Contato</h4>
+                    <ul class="space-y-2 text-xs text-gray-400 font-light">
+                        <li>Instituto Federal da Bahia - IFBA</li>
+                        <li>Salvador - Bahia, Brasil</li>
+                        <li>agencia.multimidia@ifba.edu.br</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Rodapé e Créditos Finais -->
+            <div class="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+                <p>© 2026 Agência Experimental de Produção Multimídia. Todos os direitos reservados ao IFBA.</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] uppercase font-bold tracking-widest text-[#EFAC1F] font-display">Desenvolvido com energia e colaboração</span>
+                    <svg viewBox="0 0 100 100" class="w-3.5 h-3.5 text-[#C81517] animate-pulse" fill="currentColor">
+                        <path d="M50 5C53 28 68 35 88 38C68 45 62 60 65 85C50 70 38 72 25 90C30 65 15 55 5 45C26 40 35 30 50 5Z" />
+                    </svg>
+                </div>
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>
